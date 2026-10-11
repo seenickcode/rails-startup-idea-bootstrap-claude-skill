@@ -8,6 +8,18 @@ analytics, error tracking, backups and deploy all wired up.
 /webapp-bootstrap example.com
 ```
 
+**Have a startup idea? Buy the domain on Cloudflare and run one command.**
+With a Cloudflare account and a VPS, you buy a domain in the Cloudflare
+dashboard and this skill does the rest: DNS, email deliverability, the Rails
+app, a GitHub repo, TLS, deploy, payments, analytics, backups, and an
+end-to-end check that sign-in emails actually arrive. No copying config
+from your last project.
+
+You set up the other accounts once (Postmark, Stripe, PostHog, sender.net,
+GitHub, optionally Sentry) in a single env file. After that, every new site
+is just a new domain. All sites share one VPS, so each one costs you only
+the domain.
+
 ## What you get
 
 A minimal SQLite + Tailwind Rails 8 app, deployed with Kamal to your own VPS:
@@ -27,7 +39,7 @@ A minimal SQLite + Tailwind Rails 8 app, deployed with Kamal to your own VPS:
 ## What the skill does
 
 1. **Preflight** — loads your env file, checks tools and Tailscale connectivity
-2. **Domain + DNS** — buys the domain via Cloudflare Registrar (or prompts you to), creates the zone, A records, SPF
+2. **Domain + DNS** — picks up the domain you bought on Cloudflare (domains registered elsewhere work too, by switching their nameservers), then creates the zone, A records and SPF
 3. **Postmark** — adds the sender domain, writes DKIM/return-path records, verifies them
 4. **Per-site resources** — sender.net group, R2 bucket, PostHog project, Sentry project
 5. **Generate the app** — `rails new`, gems, templates from `templates/`, local test + build verification
