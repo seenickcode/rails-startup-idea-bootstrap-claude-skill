@@ -63,14 +63,18 @@ Ruby 3.4+, Rails 8.x, `gh` (authenticated), `kamal`, `jq`, `docker`, `tailscale`
 ```sh
 git clone https://github.com/seenickcode/rails-startup-idea-bootstrap-claude-skill.git \
   ~/.claude/skills/webapp-bootstrap
-
-mkdir -p ~/.config/webapp-bootstrap
-cp ~/.claude/skills/webapp-bootstrap/templates/env.example ~/.config/webapp-bootstrap/.env
-chmod 600 ~/.config/webapp-bootstrap/.env
 ```
 
-Fill in `~/.config/webapp-bootstrap/.env`. Every value has inline instructions for
-where to get it and exactly which permissions/scopes the token needs.
+Credentials live in [Doppler](https://doppler.com), project `webapp-bootstrap`,
+config `prd`. Install the CLI (`brew install dopplerhq/cli/doppler`), run
+`doppler login`, then create the project and add every key listed in
+`templates/env.example`. Each one has inline instructions for where to get it
+and exactly which permissions/scopes the token needs:
+
+```sh
+doppler projects create webapp-bootstrap
+printf %s "$VALUE" | doppler secrets set NAME -p webapp-bootstrap -c prd
+```
 
 Then, in Claude Code:
 
@@ -90,12 +94,13 @@ templates/
   test/             Test suite copied into the new app
   deploy.yml        Kamal config (placeholders like __DOMAIN__ are substituted)
   litestream.yml    Backup config
-  env.example       Global credentials file template
+  env.example       Reference list of the global keys kept in Doppler
 ```
 
 ## Secrets
 
-- Global credentials live only in `~/.config/webapp-bootstrap/.env`, outside any repo.
+- Global credentials live only in Doppler (`webapp-bootstrap`/`prd`) and are loaded
+  into the shell environment per command, never written to disk.
 - Per-site secrets (webhook secret, project keys, master key) live only in each
   generated app's gitignored `.kamal/secrets`.
 - The skill creates real, billable resources (domains, Stripe objects, cloud

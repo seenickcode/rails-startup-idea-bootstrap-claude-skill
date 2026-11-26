@@ -10,9 +10,17 @@ Creates and deploys a complete new site for `<domain>`. Everything runs from
 
 ## 0. Preflight
 
-1. `set -a; source ~/.config/webapp-bootstrap/.env; set +a` before every script. If the
-   file is missing, copy `templates/env.example` to `~/.config/webapp-bootstrap/.env`,
-   tell the user to fill it, and STOP.
+1. Global credentials live in **Doppler**, project `webapp-bootstrap`, config `prd`.
+   Load them before every script (each shell starts empty):
+   `set -a; eval "$(doppler secrets download -p webapp-bootstrap -c prd --no-file --format env)"; set +a`
+   (`eval`, not `source <(...)`: macOS's bash 3.2 silently loads nothing from a
+   process substitution.)
+   The values go straight into the shell's environment, never to a file, and are
+   never echoed. If `doppler` is missing or not logged in (`doppler me` fails), tell
+   the user to run `doppler login` and STOP. There is no file fallback.
+   `templates/env.example` lists every key and the scopes it needs. To add or
+   rotate one: `printf %s "$VALUE" | doppler secrets set NAME -p webapp-bootstrap -c prd`
+   (stdin, so the value never lands in shell history or a process list).
 2. Check required env vars are non-empty: VPS_SSH_HOST, VPS_SSH_USER,
    CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, R2_ACCOUNT_ID,
    R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, GITHUB_USER,
