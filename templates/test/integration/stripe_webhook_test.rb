@@ -17,13 +17,14 @@ class StripeWebhookTest < ActionDispatch::IntegrationTest
     { "Stripe-Signature" => "t=#{timestamp},v1=#{signature}", "Content-Type" => "application/json" }
   end
 
-  def checkout_completed_payload(email:)
+  def checkout_completed_payload(email:, app: "example.com")
     {
       id: "evt_test_1", object: "event", type: "checkout.session.completed",
       data: { object: {
         id: "cs_test_1", object: "checkout.session",
         payment_status: "paid", amount_total: 500,
-        customer_details: { email: email }, customer_email: email
+        customer_details: { email: email }, customer_email: email,
+        metadata: app ? { app: app } : {}
       } }
     }.to_json
   end
@@ -51,6 +52,18 @@ class StripeWebhookTest < ActionDispatch::IntegrationTest
       perform_enqueued_jobs
     end
     assert_equal first_purchased_at, User.find_by!(email: "again@example.com").purchased_at
+  end
+
+  test "another site's checkout on a shared Stripe account is ignored" do
+    [ "othersite.com", nil ].each_with_index do |app, i|
+      payload = checkout_completed_payload(email: "other#{i}@example.com", app: app)
+      assert_no_emails do
+        post "/webhooks/stripe", params: payload, headers: signed_headers(payload)
+        perform_enqueued_jobs
+      end
+      assert_response :ok
+      assert_nil User.find_by(email: "other#{i}@example.com")
+    end
   end
 
   test "bad signature is rejected" do

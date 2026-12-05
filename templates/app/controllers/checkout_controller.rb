@@ -8,6 +8,9 @@ class CheckoutController < ApplicationController
       mode: "payment",
       line_items: [ { price: price_id, quantity: 1 } ],
       customer_email: current_user_email.presence,
+      # The Stripe account may be shared with other sites, and every site's webhook gets
+      # every checkout: this tag is how the webhook knows the purchase is this site's.
+      metadata: { app: ENV.fetch("APP_HOST") },
       success_url: "https://#{ENV.fetch("APP_HOST")}/?purchased=1",
       cancel_url: "https://#{ENV.fetch("APP_HOST")}/"
     )

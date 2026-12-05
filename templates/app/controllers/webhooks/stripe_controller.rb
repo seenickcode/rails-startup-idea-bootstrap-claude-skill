@@ -10,7 +10,10 @@ module Webhooks
       when "checkout.session.completed", "checkout.session.async_payment_succeeded"
         session = event.data.object
         email = session.customer_details&.email || session.customer_email
-        if email.present? && session.payment_status == "paid"
+        # Only this site's checkouts (CheckoutController tags them): another site on the same
+        # Stripe account must never grant a purchase here.
+        ours = session.metadata.to_h.transform_keys(&:to_s)["app"] == ENV.fetch("APP_HOST")
+        if ours && email.present? && session.payment_status == "paid"
           user = User.find_or_create_by!(email: email.downcase)
           unless user.purchased? # idempotent: completed + async_succeeded can both fire
             user.update!(purchased_at: Time.current)
